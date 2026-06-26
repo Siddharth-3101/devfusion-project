@@ -3,8 +3,9 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../App';
 import { 
   Users, CheckCircle, XCircle, FileText, Send, Calendar, 
-  Link as LinkIcon, Download, Check, AlertCircle, BarChart2, Star, Award
+  Link as LinkIcon, Download, Check, AlertCircle, BarChart2, Star, Award, Trophy
 } from 'lucide-react';
+
 
 export default function AdminDashboard() {
   const { addToast } = useAuth();
