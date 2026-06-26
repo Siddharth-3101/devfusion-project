@@ -1,0 +1,122 @@
+const bcrypt = require('bcryptjs');
+const sequelize = require('./config/database');
+const { User, Assignment, Submission, Badge, Notification } = require('./models');
+
+async function seed() {
+  try {
+    console.log('Syncing database...');
+    await sequelize.sync({ force: true }); // Reset DB for seeding
+    console.log('Database synced.');
+
+    // 1. Create Hashed Password
+    const hashedPassword = await bcrypt.hash('password123', 10);
+
+    // 2. Create Admin Account
+    console.log('Creating Admin Account...');
+    const admin = await User.create({
+      name: 'Dr. Elizabeth Vance',
+      email: 'admin@assignhub.com',
+      password: hashedPassword,
+      role: 'admin',
+      isApproved: true,
+      xpPoints: 0,
+      currentStreak: 0
+    });
+
+    // 3. Create Approved Student Account
+    console.log('Creating Approved Student...');
+    const student1 = await User.create({
+      name: 'Gordon Freeman',
+      email: 'gordon@mit.edu',
+      rollNumber: 'MIT-PHYS-173',
+      password: hashedPassword,
+      role: 'student',
+      isApproved: true,
+      xpPoints: 340,
+      currentStreak: 3,
+      lastLoginDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] // yesterday
+    });
+
+    // 4. Create Pending Student Account (To test Approval Flow)
+    console.log('Creating Pending Student...');
+    const student2 = await User.create({
+      name: 'Alyx Vance',
+      email: 'alyx@blackmesa.org',
+      rollNumber: 'BM-TECH-009',
+      password: hashedPassword,
+      role: 'student',
+      isApproved: false,
+      xpPoints: 0,
+      currentStreak: 0
+    });
+
+    // 5. Create Assignments
+    console.log('Creating Assignments...');
+    const assignment1 = await Assignment.create({
+      title: 'Quantum Harmonics Project',
+      description: 'Write a comprehensive report analyzing the harmonic waves of anomalous materials under resonance conditions. Cite the Black Mesa resonance protocols.',
+      linkUrl: 'https://en.wikipedia.org/wiki/Quantum_mechanics',
+      deadline: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) // 3 days from now
+    });
+
+    const assignment2 = await Assignment.create({
+      title: 'Resonance Cascade Simulation Report',
+      description: 'Analyze the calibration logs from Sector C Test Chamber and detail the containment procedures in the event of an anti-mass spectrometer failure.',
+      deadline: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000) // 1 day ago (overdue)
+    });
+
+    // 6. Create Test Submission
+    console.log('Creating Test Submission...');
+    const submission1 = await Submission.create({
+      studentId: student1.id,
+      assignmentId: assignment2.id,
+      textContent: 'Calibrations completed. Resonance cascade probability noted as 0.007%. Spectrometer stable under 105% capacity.',
+      submittedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // submitted 2 days ago (on time!)
+      isLate: false,
+      xpEarned: 150, // Base 100 + 50 Early Bird Bonus
+      status: 'graded',
+      grade: 'A+'
+    });
+
+    // 7. Create Badge for Student 1
+    console.log('Awarding Initial Badges...');
+    await Badge.create({
+      studentId: student1.id,
+      badgeName: 'First Submission',
+      badgeIcon: '🏆',
+      description: 'Completed your very first assignment submission!'
+    });
+
+    await Badge.create({
+      studentId: student1.id,
+      badgeName: 'Early Bird',
+      badgeIcon: '⏰',
+      description: 'Submitted 3 or more assignments at least 24 hours before the deadline!'
+    });
+
+    // 8. Create Welcome Notifications
+    console.log('Sending Notifications...');
+    await Notification.create({
+      userId: student1.id,
+      title: 'Welcome to AssignHub! 🎉',
+      message: 'Your account has been fully setup. Submit assignments to earn XP and climb the leaderboard!',
+      type: 'general',
+      isRead: false
+    });
+
+    console.log('\n======================================================');
+    console.log('SEED DATA SUCCESSFULLY PLANTED!');
+    console.log('Credentials:');
+    console.log('- Admin Login: admin@assignhub.com / password123');
+    console.log('- Student Login (Approved): gordon@mit.edu / password123');
+    console.log('- Student Login (Pending): alyx@blackmesa.org / password123');
+    console.log('======================================================\n');
+
+  } catch (error) {
+    console.error('Error seeding database:', error);
+  } finally {
+    process.exit(0);
+  }
+}
+
+seed();
