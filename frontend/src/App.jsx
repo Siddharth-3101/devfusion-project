@@ -3,11 +3,12 @@ import { BrowserRouter as Router, Routes, Route, Navigate, NavLink, useLocation 
 import io from 'socket.io-client';
 import { 
   Bell, LogOut, Award, Flame, User as UserIcon, BookOpen, 
-  BarChart2, ShieldCheck, Send, FileText, Users, Trophy
+  BarChart2, ShieldCheck, Send, FileText, Users, Trophy, MessageSquare
 } from 'lucide-react';
 import LoginRegister from './pages/LoginRegister';
 import AdminDashboard from './pages/AdminDashboard';
 import StudentDashboard from './pages/StudentDashboard';
+import ChatDrawer from './components/ChatDrawer';
 
 // Create Global Auth Context
 const AuthContext = createContext(null);
@@ -21,6 +22,11 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [showNotificationsDropdown, setShowNotificationsDropdown] = useState(false);
+
+  // Chat Drawer State
+  const [chatAssignId, setChatAssignId] = useState(null);
+  const [chatAssignTitle, setChatAssignTitle] = useState('');
+  const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
 
   // Authenticate user on mount
   useEffect(() => {
@@ -166,7 +172,14 @@ export default function App() {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, addToast, socket, notifications, unreadCount, markNotificationsAsRead }}>
+    <AuthContext.Provider value={{ 
+      user, token, login, logout, addToast, socket, notifications, unreadCount, markNotificationsAsRead,
+      openChat: (id, title) => {
+        setChatAssignId(id);
+        setChatAssignTitle(title);
+        setChatDrawerOpen(true);
+      }
+    }}>
       <Router>
         <div className="app-container">
           {/* 1. LEFT SIDEBAR PANEL */}
@@ -230,6 +243,19 @@ export default function App() {
                     </NavLink>
                   </>
                 )}
+                <button 
+                  type="button"
+                  onClick={() => {
+                    setChatAssignId(null);
+                    setChatAssignTitle('');
+                    setChatDrawerOpen(true);
+                  }}
+                  className="sidebar-link"
+                  style={{ width: '100%', background: 'none', border: 'none', textAlign: 'left', marginTop: '12px' }}
+                >
+                  <MessageSquare size={18} />
+                  <span>Class Chat</span>
+                </button>
               </nav>
 
               {/* User bottom metadata and logout in sidebar */}
@@ -397,6 +423,12 @@ export default function App() {
             </main>
           </div>
         </div>
+        <ChatDrawer 
+          isOpen={chatDrawerOpen} 
+          onClose={() => setChatDrawerOpen(false)} 
+          assignmentId={chatAssignId} 
+          assignmentTitle={chatAssignTitle} 
+        />
       </Router>
     </AuthContext.Provider>
   );

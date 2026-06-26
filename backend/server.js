@@ -11,7 +11,7 @@ const { Op } = require('sequelize');
 
 // Load configurations
 const sequelize = require('./config/database');
-const { User, Assignment, Submission, Badge, Notification } = require('./models');
+const { User, Assignment, Submission, Badge, Notification, ChatMessage } = require('./models');
 const { authenticate, isAdmin, JWT_SECRET } = require('./middleware/auth');
 
 const app = express();
@@ -84,6 +84,16 @@ io.on('connection', (socket) => {
   socket.on('register_user', (userId) => {
     userSockets.set(Number(userId), socket.id);
     console.log(`User ${userId} registered to socket ${socket.id}`);
+  });
+
+  socket.on('join_room', (roomName) => {
+    socket.join(roomName);
+    console.log(`Socket ${socket.id} joined room ${roomName}`);
+  });
+
+  socket.on('leave_room', (roomName) => {
+    socket.leave(roomName);
+    console.log(`Socket ${socket.id} left room ${roomName}`);
   });
 
   socket.on('disconnect', () => {
@@ -957,6 +967,73 @@ app.post('/api/notifications/mark-read', authenticate, async (req, res) => {
     res.json({ message: 'Notifications marked as read.' });
   } catch (error) {
     console.error('Error marking notifications as read:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// ==========================================
+// CHAT CHANNELS REST API ROUTES
+// ==========================================
+
+// GET /api/chat/:assignmentId?
+app.get('/api/chat/:assignmentId?', authenticate, async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const whereClause = assignmentId ? { assignmentId } : { assignmentId: null };
+
+    const messages = await ChatMessage.findAll({
+      where: whereClause,
+      include: [
+        {
+          model: User,
+          as: 'sender',
+          attributes: ['id', 'name', 'role', 'email']
+        }
+      ],
+      order: [['createdAt', 'ASC']],
+      limit: 50
+    });
+
+    res.json(messages);
+  } catch (error) {
+    console.error('Error fetching chat messages:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/chat/:assignmentId?
+app.post('/api/chat/:assignmentId?', authenticate, async (req, res) => {
+  try {
+    const { assignmentId } = req.params;
+    const { message } = req.body;
+
+    if (!message || message.trim() === '') {
+      return res.status(400).json({ error: 'Message cannot be empty.' });
+    }
+
+    const chatMessage = await ChatMessage.create({
+      message: message.trim(),
+      senderId: req.user.id,
+      assignmentId: assignmentId ? Number(assignmentId) : null
+    });
+
+    const fullMessage = await ChatMessage.findByPk(chatMessage.id, {
+      include: [
+        {
+          model: User,
+          as: 'sender',
+          attributes: ['id', 'name', 'role', 'email']
+        }
+      ]
+    });
+
+    // Broadcast via Socket.io to the channel room
+    const roomName = assignmentId ? `chat_assign_${assignmentId}` : 'chat_general';
+    io.to(roomName).emit('chat_message_received', fullMessage);
+
+    res.status(201).json(fullMessage);
+  } catch (error) {
+    console.error('Error creating chat message:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

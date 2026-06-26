@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
 const sequelize = require('./config/database');
-const { User, Assignment, Submission, Badge, Notification } = require('./models');
+const { User, Assignment, Submission, Badge, Notification, ChatMessage } = require('./models');
 
 async function seed() {
   try {
@@ -37,7 +37,7 @@ async function seed() {
       lastLoginDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] // yesterday
     });
 
-    // 4. Create Pending Student Account (To test Approval Flow)
+    // 4. Create Pending Student Account
     console.log('Creating Pending Student...');
     const student2 = await User.create({
       name: 'Alyx Vance',
@@ -104,8 +104,36 @@ async function seed() {
       isRead: false
     });
 
+    // 9. Seed Chat Messages
+    console.log('Planting Chat Messages...');
+    // General Chat
+    await ChatMessage.create({
+      message: 'Hello everyone! Welcome to the General Class Chat. Feel free to discuss coursework here.',
+      senderId: admin.id,
+      assignmentId: null
+    });
+    
+    await ChatMessage.create({
+      message: 'Excited to be in this class! Looking forward to working with everyone.',
+      senderId: student1.id,
+      assignmentId: null
+    });
+
+    // Project-Specific Chat (Resonance Cascade simulation)
+    await ChatMessage.create({
+      message: 'Greetings! Has anyone reviewed the anti-mass spectrometer spectrometer specs for the report? What capacity capacity limit is specified?',
+      senderId: student1.id,
+      assignmentId: assignment2.id
+    });
+
+    await ChatMessage.create({
+      message: 'Gordon, please check containment calibration logs logs. We must stay under 105% capacity to avoid resonance resonances.',
+      senderId: admin.id,
+      assignmentId: assignment2.id
+    });
+
     console.log('\n======================================================');
-    console.log('SEED DATA SUCCESSFULLY PLANTED!');
+    console.log('SEED DATA PLANTED WITH DISCUSSION CHATS!');
     console.log('Credentials:');
     console.log('- Admin Login: admin@assignhub.com / password123');
     console.log('- Student Login (Approved): gordon@mit.edu / password123');

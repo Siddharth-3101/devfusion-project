@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../App';
 import { 
   Award, Flame, Calendar, Link as LinkIcon, Download, 
-  Upload, CheckCircle2, AlertTriangle, Clock, ShieldCheck, Trophy, Sparkles
+  Upload, CheckCircle2, AlertTriangle, Clock, ShieldCheck, Trophy, Sparkles, MessageSquare
 } from 'lucide-react';
 
 export default function StudentDashboard() {
@@ -354,6 +354,7 @@ export default function StudentDashboard() {
 // ==========================================
 
 function AssignmentsTab({ assignments, setSubmittingAssignId }) {
+  const { openChat } = useAuth();
   return (
     <div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
@@ -393,19 +394,28 @@ function AssignmentsTab({ assignments, setSubmittingAssignId }) {
 
                 <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div style={{ display: 'flex', gap: '4px' }}>
-                    {a.filePath && (
-                      <a href={`http://localhost:5000${a.filePath}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: '0.7rem' }}>
-                        <Download size={12} />
-                        <span>File</span>
-                      </a>
-                    )}
-                    {a.linkUrl && (
-                      <a href={a.linkUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: '0.7rem' }}>
-                        <LinkIcon size={12} />
-                        <span>Link</span>
-                      </a>
-                    )}
-                  </div>
+                  <button 
+                    onClick={() => openChat(a.id, a.title)}
+                    type="button"
+                    className="btn btn-secondary" 
+                    style={{ padding: '6px 10px', fontSize: '0.7rem', color: 'var(--primary)', borderColor: 'var(--primary-glow)', background: 'var(--primary-glow)' }}
+                  >
+                    <MessageSquare size={12} />
+                    <span>Discuss</span>
+                  </button>
+                  {a.filePath && (
+                    <a href={`http://localhost:5000${a.filePath}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: '0.7rem' }}>
+                      <Download size={12} />
+                      <span>File</span>
+                    </a>
+                  )}
+                  {a.linkUrl && (
+                    <a href={a.linkUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: '0.7rem' }}>
+                      <LinkIcon size={12} />
+                      <span>Link</span>
+                    </a>
+                  )}
+                </div>
 
                   {sub ? (
                     <div style={{ textAlign: 'right', fontSize: '0.75rem' }}>

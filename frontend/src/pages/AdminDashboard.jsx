@@ -3,8 +3,9 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../App';
 import { 
   Users, CheckCircle, XCircle, FileText, Send, Calendar, 
-  Link as LinkIcon, Download, Check, AlertCircle, BarChart2, Star, Award, Trophy
+  Link as LinkIcon, Download, Check, AlertCircle, BarChart2, Star, Award, Trophy, MessageSquare
 } from 'lucide-react';
+
 
 
 export default function AdminDashboard() {
@@ -412,6 +413,7 @@ function AssignmentsTab({
   linkUrl, setLinkUrl, deadline, setDeadline, setFile, 
   creatingAssignment, handleCreateAssignment 
 }) {
+  const { openChat } = useAuth();
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 2fr', gap: '24px', alignItems: 'start' }}>
       {/* Create form */}
@@ -523,6 +525,15 @@ function AssignmentsTab({
                     {a.lateSubmissions > 0 && <div style={{ color: 'var(--primary)' }}>Late: {a.lateSubmissions}</div>}
                   </div>
                   <div style={{ display: 'flex', gap: '6px' }}>
+                    <button 
+                      onClick={() => openChat(a.id, a.title)}
+                      type="button"
+                      className="btn btn-secondary" 
+                      style={{ padding: '4px 8px', fontSize: '0.7rem', color: 'var(--primary)', borderColor: 'var(--primary-glow)', background: 'var(--primary-glow)' }}
+                    >
+                      <MessageSquare size={12} />
+                      <span>Discuss</span>
+                    </button>
                     {a.filePath && (
                       <a href={`http://localhost:5000${a.filePath}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem' }}>
                         <Download size={12} />

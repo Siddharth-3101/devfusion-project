@@ -4,6 +4,7 @@ const Assignment = require('./Assignment');
 const Submission = require('./Submission');
 const Badge = require('./Badge');
 const Notification = require('./Notification');
+const ChatMessage = require('./ChatMessage');
 
 // Define Relationships
 
@@ -23,11 +24,21 @@ Badge.belongsTo(User, { foreignKey: 'studentId', as: 'student' });
 User.hasMany(Notification, { foreignKey: 'userId', as: 'notifications', onDelete: 'CASCADE' });
 Notification.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
+// User - ChatMessage (One to Many)
+User.hasMany(ChatMessage, { foreignKey: 'senderId', as: 'chatMessages', onDelete: 'CASCADE' });
+ChatMessage.belongsTo(User, { foreignKey: 'senderId', as: 'sender' });
+
+// Assignment - ChatMessage (One to Many)
+Assignment.hasMany(ChatMessage, { foreignKey: 'assignmentId', as: 'chatMessages', onDelete: 'CASCADE' });
+ChatMessage.belongsTo(Assignment, { foreignKey: 'assignmentId', as: 'assignment' });
+
 module.exports = {
   sequelize,
   User,
   Assignment,
   Submission,
   Badge,
-  Notification
+  Notification,
+  ChatMessage
 };
+
