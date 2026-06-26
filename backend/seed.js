@@ -23,12 +23,12 @@ async function seed() {
       currentStreak: 0
     });
 
-    // 3. Create Approved Student Account
-    console.log('Creating Approved Student...');
+    // 3. Create Approved Students
+    console.log('Creating Siddharth (Approved Student)...');
     const student1 = await User.create({
-      name: 'Gordon Freeman',
-      email: 'gordon@mit.edu',
-      rollNumber: 'MIT-PHYS-173',
+      name: 'Siddharth',
+      email: 'siddharth@gmail.com',
+      rollNumber: 'CS-2026-310',
       password: hashedPassword,
       role: 'student',
       isApproved: true,
@@ -37,12 +37,25 @@ async function seed() {
       lastLoginDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] // yesterday
     });
 
-    // 4. Create Pending Student Account
-    console.log('Creating Pending Student...');
+    console.log('Creating Sankari (Approved Student)...');
     const student2 = await User.create({
-      name: 'Alyx Vance',
-      email: 'alyx@blackmesa.org',
-      rollNumber: 'BM-TECH-009',
+      name: 'Sankari',
+      email: 'sankari@gmail.com',
+      rollNumber: 'CS-2026-311',
+      password: hashedPassword,
+      role: 'student',
+      isApproved: true,
+      xpPoints: 210,
+      currentStreak: 2,
+      lastLoginDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0] // yesterday
+    });
+
+    // 4. Create Sanjay (Pending Student to test Verification Gateway)
+    console.log('Creating Sanjay (Pending Student)...');
+    const student3 = await User.create({
+      name: 'Sanjay',
+      email: 'sanjay@gmail.com',
+      rollNumber: 'CS-2026-312',
       password: hashedPassword,
       role: 'student',
       isApproved: false,
@@ -127,17 +140,18 @@ async function seed() {
     });
 
     await ChatMessage.create({
-      message: 'Gordon, please check containment calibration logs logs. We must stay under 105% capacity to avoid resonance resonances.',
+      message: 'Siddharth, please check containment calibration logs logs. We must stay under 105% capacity to avoid resonance resonances.',
       senderId: admin.id,
       assignmentId: assignment2.id
     });
 
     console.log('\n======================================================');
     console.log('SEED DATA PLANTED WITH DISCUSSION CHATS!');
-    console.log('Credentials:');
-    console.log('- Admin Login: admin@assignhub.com / password123');
-    console.log('- Student Login (Approved): gordon@mit.edu / password123');
-    console.log('- Student Login (Pending): alyx@blackmesa.org / password123');
+    console.log('Credentials (Password: password123):');
+    console.log('- Admin Login: admin@assignhub.com');
+    console.log('- Student 1 (Approved): siddharth@gmail.com');
+    console.log('- Student 2 (Approved): sankari@gmail.com');
+    console.log('- Student 3 (Pending): sanjay@gmail.com');
     console.log('======================================================\n');
 
   } catch (error) {
